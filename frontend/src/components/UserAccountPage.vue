@@ -1,0 +1,361 @@
+<template>
+  <div class="user-acocunt-page">
+    <div class="wrap-account-page">
+      <div class="top-avatar" v-show="nav.accountInfor">
+        <div class="avatar">
+          <img src="@/assets/images/avatar-user.jpg" alt="" />
+        </div>
+        <p class="username"><strong>{{ displayLabel }}</strong></p>
+      </div>
+      <div class="wrap-user-infor">
+        <div class="navigation">
+          <div class="title"><strong>tài khoản</strong></div>
+          <p
+            @click="navigateTo('accountInfor')"
+            :class="{ active: nav.accountInfor }"
+          >
+            <i class="fa fa-user-circle" aria-hidden="true"></i> Thông tin tài
+            khoản
+          </p>
+          <p
+            @click="navigateTo('changePassword')"
+            :class="{ active: nav.changePassword }"
+          >
+            <i class="fa fa-lock" aria-hidden="true"></i> Đổi mật khẩu
+          </p>
+          <div class="title"><strong>trò chơi</strong></div>
+          <p
+            @click="navigateTo('gameHistory')"
+            :class="{ active: nav.gameHistory }"
+          >
+            <i class="fa fa-gamepad" aria-hidden="true"></i> Lịch sử game
+          </p>
+          <p
+            @click="navigateTo('withdrawItem')"
+            :class="{ active: nav.withdrawItem }"
+          >
+            <i class="fa fa-reply-all" aria-hidden="true"></i> Rút vật phẩm
+          </p>
+          <div class="title"><strong>giao dịch</strong></div>
+          <p
+            @click="navigateTo('autoRechargeCard')"
+            :class="{ active: nav.autoRechargeCard }"
+          >
+            <i class="fa fa-star" aria-hidden="true"></i> Nạp thẻ cào tự động
+          </p>
+          <p
+            @click="navigateTo('autoAtmRecharge')"
+            :class="{ active: nav.autoAtmRecharge }"
+          >
+            <i class="fa fa-credit-card-alt" aria-hidden="true"></i> Nạp
+            ATM/MOMO tự động
+          </p>
+          <p
+            @click="navigateTo('rechargeHistory')"
+            :class="{ active: nav.rechargeHistory }"
+          >
+            <i class="fa fa-usd" aria-hidden="true"></i> Lịch sử nạp thẻ
+          </p>
+          <p
+            @click="navigateTo('transactionHistory')"
+            :class="{ active: nav.transactionHistory }"
+          >
+            <i class="fa fa-university" aria-hidden="true"></i> Lịch sử giao
+            dịch
+          </p>
+          <p
+            @click="navigateTo('accountPurchaseHistory')"
+            :class="{ active: nav.accountPurchaseHistory }"
+          >
+            <i class="fa fa-book" aria-hidden="true"></i> Lịch sử mua nick
+          </p>
+          <p
+            @click="navigateTo('itemPurchaseHistory')"
+            :class="{ active: nav.itemPurchaseHistory }"
+          >
+            <i class="fa fa-cubes" aria-hidden="true"></i> Lịch sử mua vật phẩm
+          </p>
+        </div>
+        <div class="information">
+          <AccountInformations v-show="nav.accountInfor" />
+          <ChangePassword v-show="nav.changePassword" />
+          <GameHistory v-show="nav.gameHistory" />
+          <RechargeHistory v-show="nav.rechargeHistory" />
+          <TransactionHistory v-show="nav.transactionHistory" />
+          <ItemPurchaseHistory v-show="nav.itemPurchaseHistory" />
+          <AccountPurchaseHistory v-show="nav.accountPurchaseHistory" />
+          <WithdrawItem v-show="nav.withdrawItem" />
+          <AutoRechargeCard v-show="nav.autoRechargeCard" />
+          <AutoAtmRecharge v-show="nav.autoAtmRecharge" />
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  components: {
+    AccountInformations: () =>
+      import("@/components/UserAccountComponents/AccountInformations"),
+    ChangePassword: () =>
+      import("@/components/UserAccountComponents/ChangePassword"),
+    GameHistory: () => import("@/components/UserAccountComponents/GameHistory"),
+    RechargeHistory: () =>
+      import("@/components/UserAccountComponents/RechargeHistory"),
+    TransactionHistory: () =>
+      import("@/components/UserAccountComponents/TransactionHistory"),
+    ItemPurchaseHistory: () =>
+      import("@/components/UserAccountComponents/ItemPurchaseHistory"),
+    AccountPurchaseHistory: () =>
+      import("@/components/UserAccountComponents/AccountPurchaseHistory"),
+    WithdrawItem: () =>
+      import("@/components/UserAccountComponents/WithdrawItem"),
+    AutoRechargeCard: () =>
+      import("@/components/UserAccountComponents/AutoRechargeCard"),
+    AutoAtmRecharge: () =>
+      import("@/components/UserAccountComponents/AutoAtmRecharge"),
+  },
+
+  data() {
+    return {
+      nav: {
+        accountInfor: true,
+        changePassword: false,
+        gameHistory: false,
+        withdrawItem: false,
+        autoRechargeCard: false,
+        autoAtmRecharge: false,
+        rechargeHistory: false,
+        transactionHistory: false,
+        accountPurchaseHistory: false,
+        itemPurchaseHistory: false,
+      },
+    };
+  },
+
+  computed: {
+    user() {
+      return this.$store.state.user_data || {};
+    },
+
+    displayName() {
+      const username = (this.user.username || "").toString().trim();
+      if (username) return username;
+
+      const fallbackName = (this.user.name_account || "").toString().trim();
+      if (fallbackName) return fallbackName;
+
+      return "Người dùng";
+    },
+
+    displayId() {
+      const raw = this.user.id_account;
+
+      if (raw === undefined || raw === null || raw === "") return null;
+
+      const asNumber = Number(raw);
+      if (!Number.isNaN(asNumber)) {
+        if (asNumber >= 0 && asNumber <= 9999) {
+          return asNumber.toString().padStart(4, "0");
+        }
+        return asNumber.toString();
+      }
+
+      const asString = raw.toString().trim();
+      if (!asString) return null;
+
+      if (/^\d+$/.test(asString) && Number(asString) <= 9999) {
+        return asString.padStart(4, "0");
+      }
+
+      return asString;
+    },
+
+    displayLabel() {
+      const id = this.displayId;
+      return id ? `${this.displayName} - (ID: ${id})` : this.displayName;
+    },
+  },
+
+  methods: {
+    navigateTo(target) {
+      Object.keys(this.nav).forEach((item) => {
+        this.nav[item] = false;
+      });
+
+      this.nav[target] = true;
+    },
+  },
+
+  mounted() {
+    this.$store.commit("set_dark_mode", false);
+    this.$store.commit("get_user_data");
+  },
+};
+</script>
+
+<style lang="scss">
+.user-acocunt-page {
+  width: 100%;
+  min-height: calc(100% - 74px);
+  height: auto;
+  background-color: white;
+  margin-top: 74px;
+  padding-top: 1px;
+
+  .wrap-account-page {
+    padding: 0px 8px 30px 8px;
+    margin: 30px auto 0px auto;
+    max-width: var(--max-width);
+    display: flex;
+    flex-direction: column;
+
+    .top-avatar {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      padding-bottom: 5px;
+
+      .username {
+        text-align: center;
+        font-size: 1.4rem;
+        margin-top: 5px;
+      }
+
+      .avatar {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        img {
+          width: 128px;
+          border: 2px solid var(--black-one);
+        }
+      }
+    }
+
+    .top-avatar:after {
+      content: "";
+      position: absolute;
+      width: 20%;
+      border-bottom: 1px solid var(--grey-border);
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .wrap-user-infor {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      .navigation,
+      .information {
+        display: flex;
+        flex-direction: column;
+
+        .title {
+          text-transform: uppercase;
+          font-size: 1.5rem;
+          border-left: 4px solid var(--black-one);
+          padding: 2px 0px 2px 10px;
+          margin: 5px 0px;
+        }
+      }
+      .navigation {
+        grid-column: span 3;
+
+        p {
+          cursor: pointer;
+          font-size: 1rem;
+          padding-left: 30px;
+          position: relative;
+          margin-left: 15px;
+
+          i {
+            position: absolute;
+            top: 0;
+            left: 0;
+          }
+        }
+
+        .active {
+          color: var(--red-text);
+        }
+      }
+      .information {
+        grid-column: span 9;
+
+        .table-style {
+          width: 100%;
+
+          .wrap-history {
+            width: 100%;
+            overflow-x: auto;
+          }
+
+          table {
+            width: 100%;
+            min-width: 700px;
+            margin-top: 15px;
+
+            th {
+              text-transform: uppercase;
+            }
+
+            td {
+              text-align: left;
+            }
+
+            th,
+            td {
+              text-align: left;
+              padding: 10px 0px;
+              font-size: 0.9rem;
+              border-bottom: 1px solid #dddddd;
+            }
+          }
+
+          .description {
+            font-size: 0.9rem;
+          }
+        }
+
+        .red-text {
+          color: var(--red-text);
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 1000px) {
+  .user-acocunt-page {
+    .wrap-account-page {
+      .wrap-user-infor {
+        .navigation {
+          grid-column: span 5 !important;
+        }
+        .information {
+          grid-column: span 7 !important;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .user-acocunt-page {
+    .wrap-account-page {
+      .wrap-user-infor {
+        .navigation {
+          grid-column: span 12 !important;
+        }
+        .information {
+          grid-column: span 12 !important;
+        }
+      }
+    }
+  }
+}
+</style>

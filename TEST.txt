@@ -1,0 +1,27 @@
+    Quy trình test app
+Bước 1: Mở MongoDB
+  Khởi động MongoDB (nếu chưa chạy tự động)
+Bước 2: Terminal 1 - Build app và mở Android Studio
+                        .\build-and-open.ps1
+  Build web app
+  Sync với Capacitor
+  Mở Android Studio
+  Trong Android Studio: Build APK (nếu cần)
+Bước 3: Terminal 2 - Chạy backend
+    Kiểm tra chiếm cổng: netstat -ano | findstr :3001
+    Xoá: taskkill /PID 7032 /F
+                        .\run-backend.ps1
+  Cấu hình environment variables
+  Khởi động backend server
+Bước 4: Cài APK vào emulator/thiết bị
+  Kéo thả APK vào emulator, hoặc
+  Chạy: .\install-and-run-apk.ps1
+Bước 5: Test app
+  Mở app trên emulator/thiết bị
+  Test các chức năng
+  Tóm tắt nhanh
+Lưu ý
+  MongoDB phải chạy trước khi start backend
+  Backend phải chạy trước khi test app
+  Nếu thay đổi code frontend, chạy lại .\build-and-open.ps1 và rebuild APK
+  Nếu thay đổi code backend, chỉ cần restart backend (Ctrl+C rồi chạy lại .\run-backend.ps1)

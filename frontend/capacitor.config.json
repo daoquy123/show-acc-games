@@ -1,0 +1,12 @@
+{
+  "appId": "com.shopaccgame.app",
+  "appName": "Shop Acc Game",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
